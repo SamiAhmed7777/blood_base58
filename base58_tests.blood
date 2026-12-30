@@ -1,0 +1,109 @@
+/// Conformance tests: Bitcoin Core `src/test/data/base58_encode_decode.json`
+/// (21 vectors, fetched unmodified) plus Base58Check cases anchored on the
+/// Bitcoin genesis address and the WIF encoding of private key 1.
+///
+/// Run: `blood test`
+namespace base58
+
+test "bitcoin core base58 vectors: encode and decode agree" {
+    { let v = std.enc.hex_decode_vec("")?
+      assert encode(v) == ""
+      assert std.enc.hex_str(decode("")?) == "" }
+    { let v = std.enc.hex_decode_vec("61")?
+      assert encode(v) == "2g"
+      assert std.enc.hex_str(decode("2g")?) == "61" }
+    { let v = std.enc.hex_decode_vec("626262")?
+      assert encode(v) == "a3gV"
+      assert std.enc.hex_str(decode("a3gV")?) == "626262" }
+    { let v = std.enc.hex_decode_vec("636363")?
+      assert encode(v) == "aPEr"
+      assert std.enc.hex_str(decode("aPEr")?) == "636363" }
+    { let v = std.enc.hex_decode_vec("73696d706c792061206c6f6e6720737472696e67")?
+      assert encode(v) == "2cFupjhnEsSn59qHXstmK2ffpLv2"
+      assert std.enc.hex_str(decode("2cFupjhnEsSn59qHXstmK2ffpLv2")?) == "73696d706c792061206c6f6e6720737472696e67" }
+    { let v = std.enc.hex_decode_vec("00eb15231dfceb60925886b67d065299925915aeb172c06647")?
+      assert encode(v) == "1NS17iag9jJgTHD1VXjvLCEnZuQ3rJDE9L"
+      assert std.enc.hex_str(decode("1NS17iag9jJgTHD1VXjvLCEnZuQ3rJDE9L")?) == "00eb15231dfceb60925886b67d065299925915aeb172c06647" }
+    { let v = std.enc.hex_decode_vec("516b6fcd0f")?
+      assert encode(v) == "ABnLTmg"
+      assert std.enc.hex_str(decode("ABnLTmg")?) == "516b6fcd0f" }
+    { let v = std.enc.hex_decode_vec("bf4f89001e670274dd")?
+      assert encode(v) == "3SEo3LWLoPntC"
+      assert std.enc.hex_str(decode("3SEo3LWLoPntC")?) == "bf4f89001e670274dd" }
+    { let v = std.enc.hex_decode_vec("572e4794")?
+      assert encode(v) == "3EFU7m"
+      assert std.enc.hex_str(decode("3EFU7m")?) == "572e4794" }
+    { let v = std.enc.hex_decode_vec("ecac89cad93923c02321")?
+      assert encode(v) == "EJDM8drfXA6uyA"
+      assert std.enc.hex_str(decode("EJDM8drfXA6uyA")?) == "ecac89cad93923c02321" }
+    { let v = std.enc.hex_decode_vec("10c8511e")?
+      assert encode(v) == "Rt5zm"
+      assert std.enc.hex_str(decode("Rt5zm")?) == "10c8511e" }
+    { let v = std.enc.hex_decode_vec("00000000000000000000")?
+      assert encode(v) == "1111111111"
+      assert std.enc.hex_str(decode("1111111111")?) == "00000000000000000000" }
+    { let v = std.enc.hex_decode_vec("00000000000000000000000000000000000000000000000000000000000000000000000000000000")?
+      assert encode(v) == "1111111111111111111111111111111111111111"
+      assert std.enc.hex_str(decode("1111111111111111111111111111111111111111")?) == "00000000000000000000000000000000000000000000000000000000000000000000000000000000" }
+    { let v = std.enc.hex_decode_vec("00000000000000000000000000000000000000000000000000000000000000000000000000000001")?
+      assert encode(v) == "1111111111111111111111111111111111111112"
+      assert std.enc.hex_str(decode("1111111111111111111111111111111111111112")?) == "00000000000000000000000000000000000000000000000000000000000000000000000000000001" }
+    { let v = std.enc.hex_decode_vec("0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ec39d04c37e71e5d591881f6")?
+      assert encode(v) == "111111111111111111111111111111111111111111111111111111111111111111111111111111111111115TYzLYH1udmLdzCLM"
+      assert std.enc.hex_str(decode("111111111111111111111111111111111111111111111111111111111111111111111111111111111111115TYzLYH1udmLdzCLM")?) == "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ec39d04c37e71e5d591881f6" }
+    { let v = std.enc.hex_decode_vec("000111d38e5fc9071ffcd20b4a763cc9ae4f252bb4e48fd66a835e252ada93ff480d6dd43dc62a641155a5")?
+      assert encode(v) == "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+      assert std.enc.hex_str(decode("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")?) == "000111d38e5fc9071ffcd20b4a763cc9ae4f252bb4e48fd66a835e252ada93ff480d6dd43dc62a641155a5" }
+    { let v = std.enc.hex_decode_vec("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff")?
+      assert encode(v) == "1cWB5HCBdLjAuqGGReWE3R3CguuwSjw6RHn39s2yuDRTS5NsBgNiFpWgAnEx6VQi8csexkgYw3mdYrMHr8x9i7aEwP8kZ7vccXWqKDvGv3u1GxFKPuAkn8JCPPGDMf3vMMnbzm6Nh9zh1gcNsMvH3ZNLmP5fSG6DGbbi2tuwMWPthr4boWwCxf7ewSgNQeacyozhKDDQQ1qL5fQFUW52QKUZDZ5fw3KXNQJMcNTcaB723LchjeKun7MuGW5qyCBZYzA1KjofN1gYBV3NqyhQJ3Ns746GNuf9N2pQPmHz4xpnSrrfCvy6TVVz5d4PdrjeshsWQwpZsZGzvbdAdN8MKV5QsBDY"
+      assert std.enc.hex_str(decode("1cWB5HCBdLjAuqGGReWE3R3CguuwSjw6RHn39s2yuDRTS5NsBgNiFpWgAnEx6VQi8csexkgYw3mdYrMHr8x9i7aEwP8kZ7vccXWqKDvGv3u1GxFKPuAkn8JCPPGDMf3vMMnbzm6Nh9zh1gcNsMvH3ZNLmP5fSG6DGbbi2tuwMWPthr4boWwCxf7ewSgNQeacyozhKDDQQ1qL5fQFUW52QKUZDZ5fw3KXNQJMcNTcaB723LchjeKun7MuGW5qyCBZYzA1KjofN1gYBV3NqyhQJ3Ns746GNuf9N2pQPmHz4xpnSrrfCvy6TVVz5d4PdrjeshsWQwpZsZGzvbdAdN8MKV5QsBDY")?) == "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff" }
+    { let v = std.enc.hex_decode_vec("271F359E")?
+      assert encode(v) == "zzzzy"
+      assert std.enc.hex_str(decode("zzzzy")?) == "271f359e" }
+    { let v = std.enc.hex_decode_vec("271F359F")?
+      assert encode(v) == "zzzzz"
+      assert std.enc.hex_str(decode("zzzzz")?) == "271f359f" }
+    { let v = std.enc.hex_decode_vec("271F35A0")?
+      assert encode(v) == "211111"
+      assert std.enc.hex_str(decode("211111")?) == "271f35a0" }
+    { let v = std.enc.hex_decode_vec("271F35A1")?
+      assert encode(v) == "211112"
+      assert std.enc.hex_str(decode("211112")?) == "271f35a1" }
+}
+
+test "base58check: genesis address decodes to version 0 plus its hash160" {
+    let payload = std.enc.hex_decode_vec("0062e907b15cbf27d5425399ebf6f0fb50ebb88f18")?
+    assert encode_check(payload) == "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+    assert std.enc.hex_str(decode_check("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")?) == "0062e907b15cbf27d5425399ebf6f0fb50ebb88f18"
+}
+
+test "base58check: compressed WIF for private key 1" {
+    let payload = std.enc.hex_decode_vec("80000000000000000000000000000000000000000000000000000000000000000101")?
+    assert encode_check(payload) == "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn"
+    assert std.enc.hex_str(decode_check("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn")?) == "80000000000000000000000000000000000000000000000000000000000000000101"
+}
+
+test "base58check: a changed final character is rejected as a bad checksum" {
+    let bad = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb"
+    assert bad != "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+    let bad_checksum = try { let _v = decode_check(bad)?; false } catch { Error.BadChecksum => true, Error.InvalidChar { .. } => false, Error.TooShort { .. } => false }
+    assert bad_checksum
+}
+
+test "decode rejects characters outside the alphabet and reports their position" {
+    let at_first = try { let _v = decode("0OIl")?; false } catch { Error.InvalidChar { at, .. } => at == 0u64, Error.BadChecksum => false, Error.TooShort { .. } => false }
+    assert at_first
+    let at_third = try { let _v = decode("2g0")?; false } catch { Error.InvalidChar { at, .. } => at == 2u64, Error.BadChecksum => false, Error.TooShort { .. } => false }
+    assert at_third
+}
+
+test "decode_check rejects input shorter than a checksum" {
+    let too_short = try { let _v = decode_check("2g")?; false } catch { Error.TooShort { len } => len == 1u64, Error.BadChecksum => false, Error.InvalidChar { .. } => false }
+    assert too_short
+}
+
+test "encode preserves leading zero bytes as leading ones" {
+    let v = std.enc.hex_decode_vec("0000000000")?
+    assert encode(v) == "11111"
+    assert std.enc.hex_str(decode("11111")?) == "0000000000"
+}

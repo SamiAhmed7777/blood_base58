@@ -1,0 +1,168 @@
+/// Base58 and Base58Check in pure Blood.
+///
+/// The encoding Bitcoin uses for legacy addresses and WIF keys: a big-integer
+/// base-256 to base-58 conversion over an alphabet with `0`, `O`, `I` and `l`
+/// removed, with one leading `1` per leading zero byte. Base58Check appends the
+/// first four bytes of SHA-256(SHA-256(payload)).
+///
+/// Pre-alpha note: this package is pure (no `needs`, no `ffi`), and its
+/// behaviour is pinned by the Bitcoin Core `base58_encode_decode.json` vectors
+/// in `base58_tests.blood`. It is not an audited cryptographic component.
+namespace base58
+
+/// The Bitcoin Base58 alphabet: no `0`, `O`, `I` or `l`.
+pub const ALPHABET: str = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+/// Length in bytes of the Base58Check checksum.
+pub const CHECKSUM_LEN: u64 = 4
+
+/// A Base58 or Base58Check failure.
+@derive(Copy, Eq, Show)
+pub enum Error {
+    /// The byte at `at` is not in the Base58 alphabet.
+    InvalidChar { at: u64, byte: u8 }
+    /// The trailing four checksum bytes do not match the payload.
+    BadChecksum
+    /// The decoded input is shorter than the checksum.
+    TooShort { len: u64 }
+}
+
+/// Number of leading zero bytes; each becomes a leading `1`.
+pub fn leading_zero_bytes(bytes: [u8]) -> u64 {
+    loop (i: u64 = 0) {
+        if i >= bytes.len() || bytes[i] != 0u8 { break i } else { continue(i + 1) }
+    }
+}
+
+/// The digit value of an alphabet byte, or `.None` when it is not in the alphabet.
+pub fn digit_value(b: u8) -> Option<u8> {
+    loop (i: u64 = 0) {
+        if i >= ALPHABET.len() {
+            break .None
+        } else if ALPHABET.byte(i) == b {
+            break .Some(i.to_u8())
+        } else {
+            continue(i + 1)
+        }
+    }
+}
+
+/// Encode `bytes` as Base58. Leading zero bytes become leading `1` characters.
+pub fn encode(bytes: [u8]) -> str {
+    let zeros = leading_zero_bytes(bytes)
+    // Little-endian base-58 digits, grown as carries spill out.
+    let digits: Vec<u8> = Vec.with_capacity(bytes.len() * 2 + 1)
+    for i in zeros..bytes.len() {
+        let carry: u32 = bytes[i].to_u32()
+        let n = digits.len()
+        for j in 0..n {
+            let v = digits[j].to_u32() * 256u32 + carry
+            digits[j] = (v % 58u32).to_u8()
+            carry = v / 58u32
+        }
+        loop (c: u32 = carry) {
+            if c == 0u32 {
+                break
+            } else {
+                digits.push((c % 58u32).to_u8())
+                continue(c / 58u32)
+            }
+        }
+    }
+    let out = ""
+    for i in 0..zeros {
+        out.push_byte('1')
+    }
+    loop (k: u64 = digits.len()) {
+        if k == 0u64 {
+            break
+        } else {
+            let d = digits[k - 1].to_u64()
+            out.push(ALPHABET[d..d + 1])
+            continue(k - 1)
+        }
+    }
+    out
+}
+
+/// Decode Base58 text back to bytes. Leading `1` characters become leading zero bytes.
+pub fn decode(s: str) -> Vec<u8> fails { Error } {
+    let n = s.len()
+    let zeros = loop (i: u64 = 0) {
+        if i >= n || s.byte(i) != '1' { break i } else { continue(i + 1) }
+    }
+    // Little-endian base-256 bytes, grown as carries spill out.
+    let bytes: Vec<u8> = Vec.with_capacity(n)
+    for i in zeros..n {
+        let b = s.byte(i)
+        let .Some(d) = digit_value(b) else { fail Error.InvalidChar { at: i, byte: b } }
+        let carry: u32 = d.to_u32()
+        let m = bytes.len()
+        for j in 0..m {
+            let v = bytes[j].to_u32() * 58u32 + carry
+            bytes[j] = (v & 255u32).to_u8()
+            carry = v >> 8u32
+        }
+        loop (c: u32 = carry) {
+            if c == 0u32 {
+                break
+            } else {
+                bytes.push((c & 255u32).to_u8())
+                continue(c >> 8u32)
+            }
+        }
+    }
+    let out: Vec<u8> = Vec.with_capacity(zeros + bytes.len())
+    for i in 0..zeros {
+        out.push(0u8)
+    }
+    loop (k: u64 = bytes.len()) {
+        if k == 0u64 {
+            break
+        } else {
+            out.push(bytes[k - 1])
+            continue(k - 1)
+        }
+    }
+    out
+}
+
+/// The Base58Check checksum: the first four bytes of SHA-256(SHA-256(payload)).
+pub fn checksum(payload: [u8]) -> [u8; 4] {
+    let first = std.crypto.sha256(payload)
+    let second = std.crypto.sha256(first)
+    [second[0], second[1], second[2], second[3]]
+}
+
+/// Encode `payload` with its four-byte checksum appended.
+pub fn encode_check(payload: [u8]) -> str {
+    let c = checksum(payload)
+    let buf: Vec<u8> = Vec.with_capacity(payload.len() + CHECKSUM_LEN)
+    for i in 0..payload.len() {
+        buf.push(payload[i])
+    }
+    for i in 0..CHECKSUM_LEN {
+        buf.push(c[i])
+    }
+    encode(buf)
+}
+
+/// Decode Base58Check text and return the payload without its checksum.
+///
+/// Fails with `.BadChecksum` when the trailing four bytes do not match, and
+/// `.TooShort` when the input cannot hold a checksum at all.
+pub fn decode_check(s: str) -> Vec<u8> fails { Error } {
+    let raw = decode(s)?
+    if raw.len() < CHECKSUM_LEN {
+        fail Error.TooShort { len: raw.len() }
+    }
+    let payload_len = raw.len() - CHECKSUM_LEN
+    let payload = raw.slice(0, payload_len)
+    let c = checksum(payload)
+    for i in 0..CHECKSUM_LEN {
+        if raw[payload_len + i] != c[i] {
+            fail Error.BadChecksum
+        }
+    }
+    payload
+}
