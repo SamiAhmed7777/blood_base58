@@ -16,13 +16,13 @@ blood pkg add github:SamiAhmed7777/blood_base58@v0.1.0
 ## API
 
 ```blood
-base58.encode(bytes: [u8]) -> str
-base58.decode(s: str) -> Vec<u8> fails { Error }
-base58.encode_check(payload: [u8]) -> str          // appends 4-byte SHA-256d checksum
-base58.decode_check(s: str) -> Vec<u8> fails { Error }
-base58.checksum(payload: [u8]) -> [u8; 4]
-base58.digit_value(b: u8) -> Option<u8>
-base58.leading_zero_bytes(bytes: [u8]) -> u64
+blood_base58.encode(bytes: [u8]) -> str
+blood_base58.decode(s: str) -> Vec<u8> fails { Error }
+blood_base58.encode_check(payload: [u8]) -> str          // appends 4-byte SHA-256d checksum
+blood_base58.decode_check(s: str) -> Vec<u8> fails { Error }
+blood_base58.checksum(payload: [u8]) -> [u8; 4]
+blood_base58.digit_value(b: u8) -> Option<u8>
+blood_base58.leading_zero_bytes(bytes: [u8]) -> u64
 
 pub const ALPHABET: str          // the Bitcoin alphabet, no 0/O/I/l
 pub const CHECKSUM_LEN: u64      // 4

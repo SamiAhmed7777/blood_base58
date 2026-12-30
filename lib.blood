@@ -8,7 +8,7 @@
 /// Pre-alpha note: this package is pure (no `needs`, no `ffi`), and its
 /// behaviour is pinned by the Bitcoin Core `base58_encode_decode.json` vectors
 /// in `base58_tests.blood`. It is not an audited cryptographic component.
-namespace base58
+namespace blood_base58
 
 /// The Bitcoin Base58 alphabet: no `0`, `O`, `I` or `l`.
 pub const ALPHABET: str = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"

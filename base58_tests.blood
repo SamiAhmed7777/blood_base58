@@ -3,7 +3,7 @@
 /// Bitcoin genesis address and the WIF encoding of private key 1.
 ///
 /// Run: `blood test`
-namespace base58
+namespace blood_base58
 
 test "bitcoin core base58 vectors: encode and decode agree" {
     { let v = std.enc.hex_decode_vec("")?
