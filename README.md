@@ -10,7 +10,7 @@ address path needs it, so this package provides it with no `needs` and no `ffi`.
 ## Install
 
 ```sh
-blood pkg add github:SamiAhmed7777/blood-base58@v0.1.0
+blood pkg add github:SamiAhmed7777/blood_base58@v0.1.0
 ```
 
 ## API
@@ -58,7 +58,7 @@ blood lint    # 0 findings
 
 ## Related
 
-- [blood-ripemd160](https://github.com/SamiAhmed7777/blood-ripemd160) — `hash160` for P2PKH payloads
-- [blood-spv](https://github.com/SamiAhmed7777/blood-spv) — header and merkle proof verification
+- [blood-ripemd160](https://github.com/SamiAhmed7777/blood_ripemd160) — `hash160` for P2PKH payloads
+- [blood-spv](https://github.com/SamiAhmed7777/blood_spv) — header and merkle proof verification
 
 MIT licensed.
